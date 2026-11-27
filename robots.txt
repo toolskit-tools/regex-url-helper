@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://toolskit-regex-url.onrender.com/sitemap.xml

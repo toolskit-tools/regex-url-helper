@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Regex Tester, URL Query Parser &amp; HTTP Status Offline Helper</title>
+  <meta name="description" content="Free client-side developer utility for testing JavaScript regular expressions, inspecting URL query parameters, percent-encoding, and looking up HTTP status codes." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://toolskit-regex-url.onrender.com/" />
+  <style>
+    :root { --bg:#0b1120; --card:#131c31; --line:#26344f; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); line-height:1.55; }
+    .wrap { max-width:960px; margin:0 auto; padding:24px 16px 48px; }
+    header { border-bottom:1px solid var(--line); padding-bottom:16px; margin-bottom:22px; }
+    h1 { margin:0 0 6px; font-size:1.58rem; }
+    .sub { margin:0; color:var(--muted); font-size:0.94rem; }
+    .grid { display:grid; gap:18px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; min-width:0; }
+    .card h2 { margin:0 0 10px; font-size:1.12rem; color:var(--accent); }
+    .row { display:grid; grid-template-columns:1fr 110px; gap:10px; }
+    @media (max-width:520px) { .row { grid-template-columns:1fr; } }
+    label { display:block; font-size:0.84rem; color:var(--muted); margin:8px 0 4px; }
+    input[type="text"], textarea { width:100%; padding:8px 10px; border-radius:6px; border:1px solid var(--line); background:#080d1a; color:var(--text); font-family:ui-monospace,monospace; font-size:0.88rem; }
+    textarea { min-height:74px; resize:vertical; }
+    .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    button { background:#080d1a; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:5px 10px; cursor:pointer; font-size:0.8rem; }
+    button:hover { border-color:var(--accent); }
+    .out { margin-top:10px; padding:10px; border-radius:6px; background:#080d1a; font-family:ui-monospace,monospace; font-size:0.84rem; white-space:pre-wrap; word-break:break-word; overflow-x:auto; }
+    .table-wrap { overflow-x:auto; margin-top:10px; }
+    table { width:100%; border-collapse:collapse; font-size:0.84rem; }
+    th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); }
+    th { color:var(--accent); }
+    ul { padding-left:18px; margin:8px 0 0; }
+    li, p { color:#cbd5e1; font-size:0.92rem; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    footer { margin-top:26px; padding-top:16px; border-top:1px solid var(--line); color:var(--muted); font-size:0.86rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Regex Tester, URL Query Parser &amp; HTTP Status Helper</h1>
+      <p class="sub">Zero-tracking client-side utility for validating JavaScript regular expressions, decomposing URLs and query parameters, and filtering HTTP response status codes.</p>
+    </header>
+
+    <main class="grid">
+      <section class="card">
+        <h2>1. JavaScript Regular Expression Tester</h2>
+        <div class="row">
+          <div>
+            <label for="re-pat">Pattern</label>
+            <input id="re-pat" type="text" value="(\d{4})-(\d{2})-(\d{2})" />
+          </div>
+          <div>
+            <label for="re-flags">Flags</label>
+            <input id="re-flags" type="text" value="g" />
+          </div>
+        </div>
+        <label for="re-text">Sample Text</label>
+        <textarea id="re-text">Release window: 2026-11-27 to 2026-12-11 (UTC).</textarea>
+        <div class="chips">
+          <button type="button" data-re="iso">ISO Dates</button>
+          <button type="button" data-re="semver">SemVer Tags</button>
+          <button type="button" data-re="kv">Key=Value Pairs</button>
+        </div>
+        <div class="out" id="re-out">Matches: 2
+#1 "2026-11-27" @ index 16 | groups: ["2026","11","27"]
+#2 "2026-12-11" @ index 30 | groups: ["2026","12","11"]</div>
+      </section>
+
+      <section class="card">
+        <h2>2. URL &amp; Query String Inspector</h2>
+        <label for="url-in">Full URL (protocol + host + path + query + hash)</label>
+        <input id="url-in" type="text" value="https://api.example.com/v2/search?q=regex+parser&amp;page=2&amp;tag=http&amp;tag=seo#results" />
+        <div class="chips">
+          <button type="button" data-url="https://api.example.com/v2/search?q=regex+parser&amp;page=2&amp;tag=http&amp;tag=seo#results">REST Query</button>
+          <button type="button" data-url="https://cdn.example.org:8443/assets/report.json?utm_source=docs&amp;lang=zh-CN">Custom Port + UTF-8</button>
+          <button type="button" data-url="https://example.com/callback?state=ok&amp;redirect_uri=https%3A%2F%2Fapp.example.com%2Fhome">Encoded Redirect</button>
+        </div>
+        <div class="out" id="url-out">Origin:   https://api.example.com
+Path:     /v2/search
+Hash:     #results
+Params (4):
+  q = regex parser
+  page = 2
+  tag = http
+  tag = seo</div>
+      </section>
+
+      <section class="card">
+        <h2>3. HTTP Status Code Quick Reference</h2>
+        <label for="http-q">Filter by status code (e.g. 301, 429, 502) or keyword (e.g. redirect, cache, rate)</label>
+        <input id="http-q" type="text" value="" placeholder="Type 301, 429, redirect, timeout..." />
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Code</th><th>Reason</th><th>Category</th><th>Operational Meaning</th></tr>
+            </thead>
+            <tbody id="http-rows">
+              <tr><td>200</td><td>OK</td><td>2xx Success</td><td>Request succeeded and response body carries the requested resource.</td></tr>
+              <tr><td>201</td><td>Created</td><td>2xx Success</td><td>New resource created (common after POST/PUT API calls).</td></tr>
+              <tr><td>204</td><td>No Content</td><td>2xx Success</td><td>Succeeded with intentionally empty response body.</td></tr>
+              <tr><td>301</td><td>Moved Permanently</td><td>3xx Redirect</td><td>Permanent canonical redirect; transfers SEO link signals.</td></tr>
+              <tr><td>302</td><td>Found</td><td>3xx Redirect</td><td>Temporary redirect; keeps original URL indexed.</td></tr>
+              <tr><td>304</td><td>Not Modified</td><td>3xx Redirect</td><td>Client cache is still fresh via ETag or If-Modified-Since.</td></tr>
+              <tr><td>307</td><td>Temporary Redirect</td><td>3xx Redirect</td><td>Temporary redirect preserving exact HTTP method and body.</td></tr>
+              <tr><td>308</td><td>Permanent Redirect</td><td>3xx Redirect</td><td>Permanent redirect preserving exact HTTP method and body.</td></tr>
+              <tr><td>400</td><td>Bad Request</td><td>4xx Client Error</td><td>Malformed syntax, invalid JSON payload, or missing parameter.</td></tr>
+              <tr><td>401</td><td>Unauthorized</td><td>4xx Client Error</td><td>Authentication credentials missing or expired.</td></tr>
+              <tr><td>403</td><td>Forbidden</td><td>4xx Client Error</td><td>Authenticated or anonymous caller lacks permission.</td></tr>
+              <tr><td>404</td><td>Not Found</td><td>4xx Client Error</td><td>Target route or resource does not exist.</td></tr>
+              <tr><td>429</td><td>Too Many Requests</td><td>4xx Client Error</td><td>Rate limit exceeded; check Retry-After header.</td></tr>
+              <tr><td>502</td><td>Bad Gateway</td><td>5xx Server Error</td><td>Reverse proxy received an invalid response from upstream.</td></tr>
+              <tr><td>503</td><td>Service Unavailable</td><td>5xx Server Error</td><td>Temporary overload or planned maintenance window.</td></tr>
+              <tr><td>504</td><td>Gateway Timeout</td><td>5xx Server Error</td><td>Upstream server failed to answer within proxy timeout.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Extended Online Developer &amp; Network Utilities</h2>
+        <p>Need batch regex replacement, full HTTP request headers parsing, or 260+ other browser utilities with no account required? Visit <a href="https://toolskit.cc">ToolsKit.cc</a>:</p>
+        <ul>
+          <li><a href="https://toolskit.cc/tools/regex-tester">Online Regex Tester &amp; Debugger</a> — highlight matches, capture groups, and common pattern presets</li>
+          <li><a href="https://toolskit.cc/tools/url-parser">URL Parser &amp; Component Breakdown</a> — inspect scheme, host, path segments, and fragments</li>
+          <li><a href="https://toolskit.cc/tools/query-string-parser">Query String Parser</a> — convert URL query parameters to structured key/value JSON</li>
+          <li><a href="https://toolskit.cc/tools/url-encode">URL Encoder &amp; Decoder</a> — RFC 3986 percent-encoding and decoding for APIs</li>
+          <li><a href="https://toolskit.cc/tools/http-status-codes">HTTP Status Code Directory</a> — complete 1xx–5xx response code reference for debugging</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      MIT-licensed static web utility hosted on Render Static Sites. Companion offline helpers:
+      <a href="https://toolskit-tools.github.io/dev-quick-calc/">Dev Quick Calc (GitHub Pages)</a> ·
+      <a href="https://toolskit-color-css.vercel.app/">Color &amp; CSS Helper (Vercel)</a> ·
+      <a href="https://toolskit-json-jwt.netlify.app/">JSON &amp; JWT Inspector (Netlify)</a> ·
+      <a href="https://hub.docker.com/r/tetang1230/dev-quick-calc">Docker Hub Container</a>.
+    </footer>
+  </div>
+
+  <script type="module">
+    import { runRegexTest, parseUrlComponents, lookupHttpStatus } from './regex-core.mjs'
+
+    const PRESETS = {
+      iso: { pat: '(\\d{4})-(\\d{2})-(\\d{2})', flags: 'g', text: 'Release window: 2026-11-27 to 2026-12-11 (UTC).' },
+      semver: { pat: 'v?(\\d+)\\.(\\d+)\\.(\\d+)(?:-([0-9A-Za-z.-]+))?', flags: 'g', text: 'Upgrading v1.14.2 -> v2.0.0-rc.1 and 3.4.5' },
+      kv: { pat: '([a-zA-Z_][a-zA-Z0-9_]*)=([^\\s&]+)', flags: 'g', text: 'env=prod region=us-east retries=3' }
+    }
+
+    const rePat = document.getElementById('re-pat')
+    const reFlags = document.getElementById('re-flags')
+    const reText = document.getElementById('re-text')
+    const reOut = document.getElementById('re-out')
+
+    function renderRegex() {
+      const r = runRegexTest(rePat.value, reFlags.value, reText.value)
+      if (!r.ok) { reOut.textContent = `SyntaxError: ${r.error}`; return }
+      if (r.count === 0) { reOut.textContent = 'Matches: 0'; return }
+      const lines = [`Matches: ${r.count}${r.truncated ? ' (capped at 200)' : ''}`]
+      r.matches.forEach((m, i) => {
+        const g = m.groups.length ? ` | groups: ${JSON.stringify(m.groups)}` : ''
+        lines.push(`#${i + 1} ${JSON.stringify(m.match)} @ index ${m.index}${g}`)
+      })
+      reOut.textContent = lines.join('\n')
+    }
+    [rePat, reFlags, reText].forEach(el => el.addEventListener('input', renderRegex))
+    document.querySelectorAll('[data-re]').forEach(btn => btn.addEventListener('click', () => {
+      const p = PRESETS[btn.dataset.re]
+      rePat.value = p.pat; reFlags.value = p.flags; reText.value = p.text
+      renderRegex()
+    }))
+    renderRegex()
+
+    const urlIn = document.getElementById('url-in')
+    const urlOut = document.getElementById('url-out')
+    function renderUrl() {
+      const r = parseUrlComponents(urlIn.value)
+      if (!r.ok) { urlOut.textContent = `Invalid URL: ${r.error}`; return }
+      const pLines = r.params.length
+        ? r.params.map(p => `  ${p.key} = ${p.value}`).join('\n')
+        : '  (none)'
+      urlOut.textContent =
+        `Origin:   ${r.origin}\n` +
+        `Host:     ${r.hostname} (port: ${r.port})\n` +
+        `Path:     ${r.pathname}\n` +
+        `Hash:     ${r.hash}\n` +
+        `Params (${r.params.length}):\n${pLines}\n` +
+        `Encoded:  ${r.encodedFull}`
+    }
+    urlIn.addEventListener('input', renderUrl)
+    document.querySelectorAll('[data-url]').forEach(btn => btn.addEventListener('click', () => {
+      urlIn.value = btn.dataset.url; renderUrl()
+    }))
+    renderUrl()
+
+    const httpQ = document.getElementById('http-q')
+    const httpRows = document.getElementById('http-rows')
+    function esc(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    }
+    function renderHttp() {
+      const list = lookupHttpStatus(httpQ.value)
+      httpRows.innerHTML = list.length
+        ? list.map(i => `<tr><td>${i.code}</td><td>${esc(i.name)}</td><td>${esc(i.group)}</td><td>${esc(i.note)}</td></tr>`).join('')
+        : '<tr><td colspan="4">No matching HTTP status code found.</td></tr>'
+    }
+    httpQ.addEventListener('input', renderHttp)
+    renderHttp()
+  </script>
+</body>
+</html>
